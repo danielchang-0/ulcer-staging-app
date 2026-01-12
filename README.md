@@ -1,50 +1,84 @@
-# Welcome to your Expo app 👋
+# Wound Wise
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobile/web app (Expo React Native) with a FastAPI backend.
 
-## Get started
+## Dependencies
 
-1. Install dependencies
+### App (Expo / React Native)
 
-   ```bash
-   npm install
-   ```
+Required:
+- Node.js (LTS recommended) + npm
+- Expo CLI (run via `npx expo`)
 
-2. Start the app
+Key packages (from `package.json`):
+- expo, expo-router, react, react-native
+- expo-camera, expo-image, expo-image-picker, expo-image-manipulator
+- @react-navigation/*, @expo/vector-icons
+- onnxruntime-react-native, @tensorflow/tfjs
 
-   ```bash
-   npx expo start
-   ```
+### API (FastAPI)
 
-In the output, you'll find options to open the app in a
+Required:
+- Python 3.10+ recommended
+- pip
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Packages (from `api/requirements.txt`):
+- fastapi
+- uvicorn
+- onnxruntime
+- pillow
+- numpy
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Download
 
-## Get a fresh project
-
-When you're ready, run:
-
+Option A (git):
 ```bash
-npm run reset-project
+git clone <your-repo-url>
+cd ulcer-app
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Option B (zip):
+1. Download the zip from your repo hosting.
+2. Unzip it and open the `ulcer-app` folder.
 
-## Learn more
+## Install
 
-To learn more about developing your project with Expo, look at the following resources:
+App dependencies:
+```bash
+npm install
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+API dependencies:
+```bash
+cd api
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-## Join the community
+## Run
 
-Join our community of developers creating universal apps.
+Start the API (in `ulcer-app/api`):
+EXAMPLE:
+```bash
+uvicorn server:app --reload --host 0.0.0.0 --port 8000
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Start the app (in `ulcer-app`):
+```bash
+npx expo start
+```
+
+## Run on any device
+
+- This app requires a custom dev client (native modules). Build it once, then use it to open the QR code from
+ ` $env:EXPO_PUBLIC_API_BASE_URL="http://192.168.x.x:8000"; npx expo start`.
+  - Android: `eas build --profile development --platform android`
+  - iOS: `eas build --profile development --platform android`
+- Android or iOS phone: install the dev client on the device, then scan the QR code from the Expo terminal.
+
+## Notes
+
+- The API binds to `0.0.0.0` so it listens on all interfaces; the app must use your host IP (for example `192.168.x.x`) as the base URL.
+- If using a physical device, the API must be reachable from the phone (same Wi-Fi, no VPN conflicts).
+- Open port `8000` in your firewall or security software so the device can reach the API.
