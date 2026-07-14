@@ -1,50 +1,63 @@
-# Welcome to your Expo app 👋
+# WoundWise
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**A lightweight deep learning model for pressure ulcer staging — accurate enough to matter, small enough to run on a phone.**
 
-## Get started
+🏆 **Champion (Nevada State, Track II)** — Presidential AI Challenge 2026  
+📄 **Accepted for oral presentation, ICIBM 2026** · Co-first author  
+🏛 Nevada Institute of Personalized Medicine, UNLV · NIH-funded (P20GM121325)
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+## Why
 
-2. Start the app
+Pressure ulcers affect up to 3 million adults a year in the US, account for more than **$26.8 billion** in annual hospital costs, and contribute to roughly **60,000 hospital deaths**. They are largely preventable — *if* they're staged early and correctly.
 
-   ```bash
-   npx expo start
-   ```
+The problem is that staging is subjective. Only **23–58% of medical staff** stage pressure ulcers correctly. Misclassification means the wrong treatment, avoidable progression, and higher mortality.
 
-In the output, you'll find options to open the app in a
+Deep learning can do better, but most models are too heavy to run anywhere but a workstation — which is useless in home and community care, where these wounds actually develop.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## What it does
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+WoundWise stages a pressure ulcer (**Stage I–IV**) from a single photo, using a compact CNN designed to run on an ordinary smartphone.
 
-## Get a fresh project
+### Results — RoboFlow test set (n=206): **92% accuracy**
 
-When you're ready, run:
+| Stage | Precision | Recall | F1 |
+|-------|-----------|--------|-----|
+| I     | 0.98 | 1.00 | **0.99** |
+| II    | 0.92 | 0.89 | 0.90 |
+| III   | 0.87 | 0.87 | 0.87 |
+| IV    | 0.93 | 0.96 | 0.95 |
 
-```bash
-npm run reset-project
-```
+### Results — PIID benchmark (n=219): 72% accuracy
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Against similarly-sized models on the same split, WoundWise **outperforms DenseNet121, MobileNetV1, and MobileNetV2** — beating MobileNetV2 by up to **0.28 F1** — despite being small enough for on-device inference. Stage III/IV separation is the hardest case and remains the focus of ongoing work.
 
-## Learn more
+> **The finding:** for a real-world healthcare problem, the best model isn't always the biggest one.
 
-To learn more about developing your project with Expo, look at the following resources:
+## How it works
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+A compact CNN: three convolution–pooling blocks (6 → 16 → 32 filters, 3×3 kernels, 2×2 max pooling) feeding a fully connected head (256 → 64 → 4). ReLU activations, 20% dropout, Adam (lr 5e-4), cross-entropy loss, 1000 epochs.
 
-## Join the community
+Trained on ~1,400 images across all four stages with **random rotation augmentation (−180° to 180°)** resampled per batch, so the model sees a different orientation each epoch and stays robust to the camera angles people actually shoot at.
 
-Join our community of developers creating universal apps.
+The trained model is exported to **ONNX** and served through a **FastAPI** endpoint (onnxruntime + Uvicorn), with a **React Native** front end for capture and display.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**Stack:** PyTorch · ONNX · FastAPI · React Native
+
+## Three ways to run it
+
+| Interface | Use case |
+|-----------|----------|
+| **CLI** | Batch inference over a folder of images |
+| **GUI** | Desktop visualization |
+| **Mobile app** | Point-of-care and home monitoring |
+
+## Citation
+
+> Chang, D.\*, Liu, R.\*, Wang, X.\*, Zhao, Z., Liu, Q. **WoundWise: A Mobile Deep Learning Solution for Accurate Pressure Ulcer Staging.** ICIBM 2026.  
+> \*Co-first authors
+
+## Note
+
+WoundWise is a **decision-support tool, not a standalone clinical diagnostic system**. It uses image input only — it does not account for patient mobility, medical history, comorbidities, or wound duration, all of which matter in clinical assessment. It has not undergone large-scale clinical validation.
